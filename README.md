@@ -12,7 +12,7 @@ Requirements: Node.js 20+ and npm.
 cd web
 npm install
 cp .env.example .env.local
-# Set NEXT_PUBLIC_API_URL to the API origin.
+# Optional for local development; production uses the Render API configured in next.config.ts.
 npm run dev
 ```
 
@@ -22,7 +22,7 @@ The app runs at `http://localhost:3000`; the API defaults to `http://127.0.0.1:8
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_API_URL` | FastAPI origin used by the same-origin `/api` proxy. Set to the Render HTTPS origin in production. |
+| `NEXT_PUBLIC_API_URL` | Optional local development API origin used by the same-origin `/api` proxy. Production targets the Render API from `next.config.ts`. |
 
 The API's `WEB_BASE_URL` must exactly match the browser-facing Vercel origin for credentialed sessions and CORS.
 
@@ -46,4 +46,4 @@ npm run build
 
 ## Deploy: Vercel
 
-Import the web repository into Vercel with root directory `.`. Set `NEXT_PUBLIC_API_URL` to the Render API HTTPS origin, deploy, and then set the API's `WEB_BASE_URL` to the resulting Vercel origin. Redeploy the API after changing its environment. The API and web app are published separately as [paysplit-api](https://github.com/Danieljosh-uduma/paysplit-api) and [paysplit-web](https://github.com/Danieljosh-uduma/paysplit-web).
+Import the web repository into Vercel with root directory `.` and deploy; production API requests are rewritten to the Render API configured in `next.config.ts`. Set the API's `WEB_BASE_URL` to the resulting Vercel origin and redeploy the API after changing its environment. The API and web app are published separately as [paysplit-api](https://github.com/Danieljosh-uduma/paysplit-api) and [paysplit-web](https://github.com/Danieljosh-uduma/paysplit-web).

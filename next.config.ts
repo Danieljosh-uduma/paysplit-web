@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
-const apiOrigin = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+// Production rewrites target the deployed API directly so they do not depend
+// on Vercel environment-variable availability during the build.
+const apiOrigin =
+  process.env.NODE_ENV === "production"
+    ? "https://paysplit-api-4idv.onrender.com"
+    : process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   // The dev server is opened at 127.0.0.1, not localhost. Allow both so
