@@ -1,0 +1,47 @@
+# PaySplit Web
+
+Next.js App Router client for PaySplit. The companion FastAPI service is in [`../api`](../api) in this workspace.
+
+## Local setup
+
+Requirements: Node.js 20+ and npm.
+
+```bash
+cd web
+npm install
+cp .env.example .env.local
+# Set NEXT_PUBLIC_API_URL to the API origin.
+npm run dev
+```
+
+The app runs at `http://localhost:3000`; the API defaults to `http://127.0.0.1:8000`. The API service is maintained in the separate `paysplit-api` repository; add its canonical GitHub URL once the repository owner and remote are assigned.
+
+## Environment
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | FastAPI origin used by the same-origin `/api` proxy. Set to the Render HTTPS origin in production. |
+
+The API's `WEB_BASE_URL` must exactly match the browser-facing Vercel origin for credentialed sessions and CORS.
+
+## Pages and demo
+
+- Sign up, sign in, verify email, profile and KYC onboarding.
+- Dashboard, wallets, beneficiaries, split rules, split preview and run history.
+- Transaction history and details, filters, receipt PDFs, CSV/PDF statement downloads.
+- Notifications, password change, profile settings and data export.
+- Admin sign in at `/admin/login`, statistics, users, eligible-user test pay-in, and split run details.
+
+For a local demo, start the API with a local SQLite URL, seed it with `cd ../api && DATABASE_URL=sqlite:///./paysplit-demo.db make seed-demo`, and sign in with the one-time generated password printed by the seed command. Provider actions require sandbox credentials; never use real customer data for a demo.
+
+## Checks
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+## Deploy: Vercel
+
+Import the web repository into Vercel with root directory `.`. Set `NEXT_PUBLIC_API_URL` to the Render API HTTPS origin, deploy, and then set the API's `WEB_BASE_URL` to the resulting Vercel origin. Redeploy the API after changing its environment. The API and web app should each be published as separate repositories (`paysplit-api` and `paysplit-web`); add their canonical GitHub links after repository owners and URLs are assigned.
