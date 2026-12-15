@@ -2,6 +2,8 @@
 
 Next.js App Router client for PaySplit. The companion FastAPI service is in [`../api`](../api) in this workspace.
 
+**GitHub:** [paysplit-web](https://github.com/Danieljosh-uduma/paysplit-web) · [paysplit-api](https://github.com/Danieljosh-uduma/paysplit-api)
+
 ## Local setup
 
 Requirements: Node.js 20+ and npm.
@@ -14,7 +16,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The app runs at `http://localhost:3000`; the API defaults to `http://127.0.0.1:8000`. The API service is maintained in the separate `paysplit-api` repository; add its canonical GitHub URL once the repository owner and remote are assigned.
+The app runs at `http://localhost:3000`; the API defaults to `http://127.0.0.1:8000`. The API service is maintained in the separate [paysplit-api repository](https://github.com/Danieljosh-uduma/paysplit-api).
 
 ## Environment
 
@@ -44,4 +46,4 @@ npm run build
 
 ## Deploy: Vercel
 
-Import the web repository into Vercel with root directory `.`. Set `NEXT_PUBLIC_API_URL` to the Render API HTTPS origin, deploy, and then set the API's `WEB_BASE_URL` to the resulting Vercel origin. Redeploy the API after changing its environment. The API and web app should each be published as separate repositories (`paysplit-api` and `paysplit-web`); add their canonical GitHub links after repository owners and URLs are assigned.
+Import the web repository into Vercel with root directory `.`. Set `NEXT_PUBLIC_API_URL` to the Render API HTTPS origin, deploy, and then set the API's `WEB_BASE_URL` to the resulting Vercel origin. Redeploy the API after changing its environment. The API and web app are published separately as [paysplit-api](https://github.com/Danieljosh-uduma/paysplit-api) and [paysplit-web](https://github.com/Danieljosh-uduma/paysplit-web).
