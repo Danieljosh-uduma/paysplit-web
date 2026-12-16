@@ -4,6 +4,8 @@ Next.js App Router client for PaySplit. The companion FastAPI service is in [`..
 
 **GitHub:** [paysplit-web](https://github.com/Danieljosh-uduma/paysplit-web) · [paysplit-api](https://github.com/Danieljosh-uduma/paysplit-api)
 
+**App guide video:** [Watch how to use PaySplit](https://drive.google.com/file/d/1FbJjkxcfERZeCCJkVryPBZV8OdhCohHU/view?usp=sharing)
+
 ## Local setup
 
 Requirements: Node.js 20+ and npm.
