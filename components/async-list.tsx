@@ -36,7 +36,7 @@ export function AsyncList<T>({
 
   if (query.isError) {
     return (
-      <div className="rounded-xl border border-border bg-card p-6">
+      <div className="animate-ps-fade-in rounded-xl border border-border bg-card p-6">
         <p className="text-sm text-destructive">We could not load this list.</p>
         <Button variant="outline" className="mt-4 h-9" onClick={() => query.refetch()}>
           Try again
@@ -47,13 +47,13 @@ export function AsyncList<T>({
 
   if (query.data === undefined || isEmpty(query.data)) {
     return (
-      <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center">
+      <div className="animate-ps-fade-up rounded-xl border border-dashed border-border bg-card p-10 text-center">
         <h2 className="text-base font-medium">{emptyTitle}</h2>
         <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">{emptyBody}</p>
         {emptyHref && emptyAction ? (
           <Link
             href={emptyHref}
-            className="mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground"
+            className="mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.985]"
           >
             {emptyAction}
           </Link>
@@ -62,5 +62,5 @@ export function AsyncList<T>({
     );
   }
 
-  return <>{children(query.data)}</>;
+  return <div className="animate-ps-fade-up">{children(query.data)}</div>;
 }

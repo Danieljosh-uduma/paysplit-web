@@ -34,8 +34,8 @@ export function OnboardingFrame({
               const done = number < currentStep;
               const active = number === currentStep;
               return (
-                <li key={step} className={`flex flex-col items-center gap-2 ${active ? "text-[#329fe8]" : done ? "text-[#667085]" : "text-[#98a2a8]"}`} aria-current={active ? "step" : undefined}>
-                  <span className={`flex size-9 items-center justify-center rounded-full ${done ? "bg-[#182230] text-white" : active ? "bg-[#329fe8] text-white" : "border-2 border-[#aeb6bb]"}`}>
+                <li key={step} className={`flex flex-col items-center gap-2 transition-colors duration-300 ${active ? "text-[#329fe8]" : done ? "text-[#667085]" : "text-[#98a2a8]"}`} aria-current={active ? "step" : undefined}>
+                  <span className={`flex size-9 items-center justify-center rounded-full transition-all duration-300 ${done ? "bg-[#182230] text-white" : active ? "scale-105 bg-[#329fe8] text-white shadow-[0_0_0_5px_rgba(50,159,232,0.16)]" : "border-2 border-[#aeb6bb]"}`}>
                     {done ? <Check className="size-5" /> : <Circle className={active ? "size-3 fill-current" : "size-3"} />}
                   </span>
                   <span className="text-lg font-medium">{step}</span>
@@ -53,7 +53,7 @@ export function OnboardingFrame({
             <Link href={skipHref} className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-[#329fe8] hover:bg-white">Skip step<ChevronRight className="size-4" /></Link>
           </div>
           <div className="min-h-[620px] rounded-[20px] border border-[#e2e2e2] bg-white p-5 sm:p-8 lg:p-10">
-            <div className="mx-auto flex min-h-[540px] w-full max-w-[760px] flex-col justify-center">{children}</div>
+            <div key={currentStep} className="animate-ps-fade-up mx-auto flex min-h-[540px] w-full max-w-[760px] flex-col justify-center">{children}</div>
           </div>
         </section>
       </div>

@@ -16,7 +16,7 @@ import {
   authInputClass,
   primaryButtonClass,
 } from "@/components/auth/auth-ui";
-import { forgotPassword, login, messageFromError } from "@/lib/api";
+import { forgotPassword, login, messageFromError, ApiError } from "@/lib/api";
 import { qk } from "@/lib/query-keys";
 import { loginSchema, type LoginValues } from "@/lib/validation";
 
@@ -105,7 +105,19 @@ export default function LoginPage() {
       queryClient.setQueryData(qk.me, me);
       router.replace("/dashboard");
     },
-    onError: (error) => {
+    onError: (error: ApiError) => {
+      const data = error.data as
+        | { error: { code: string; email: string } }
+        | undefined;
+      if (
+        error.status === 403 &&
+        data?.error?.code === "email_unverified"
+      ) {
+        router.push(
+          `/verify-email?email=${encodeURIComponent(form.getValues().email)}`,
+        );
+        return;
+      }
       setServerError(messageFromError(error));
     },
   });

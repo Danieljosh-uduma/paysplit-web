@@ -175,3 +175,178 @@
     }
   }
 }
+
+/* ── PaySplit Motion System ──────────────────────────────────────────────── */
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 280ms;
+  --dur-slow: 460ms;
+}
+
+@keyframes ps-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ps-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ps-scale-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ps-drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ps-bar-grow-up {
+  from {
+    opacity: 0.4;
+    transform: translateX(-50%) scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scaleY(1);
+  }
+}
+
+@keyframes ps-bar-grow-down {
+  from {
+    opacity: 0.4;
+    transform: translateX(-50%) scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scaleY(1);
+  }
+}
+
+@keyframes ps-glow-breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes ps-scan-sweep {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  18% {
+    opacity: 0.9;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@layer utilities {
+  .animate-ps-fade-up {
+    animation: ps-fade-up var(--dur-slow) var(--ease-out-expo) both;
+    animation-delay: calc(var(--stagger, 0) * 55ms);
+  }
+
+  .animate-ps-fade-in {
+    animation: ps-fade-in var(--dur-med) var(--ease-smooth) both;
+    animation-delay: calc(var(--stagger, 0) * 45ms);
+  }
+
+  .animate-ps-scale-in {
+    animation: ps-scale-in var(--dur-med) var(--ease-out-expo) both;
+  }
+
+  .animate-ps-bar-up {
+    transform-origin: bottom center;
+    animation: ps-bar-grow-up 520ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--stagger, 0) * 40ms);
+  }
+
+  .animate-ps-bar-down {
+    transform-origin: top center;
+    animation: ps-bar-grow-down 520ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--stagger, 0) * 40ms + 70ms);
+  }
+
+  .animate-ps-glow {
+    animation: ps-glow-breathe 9s ease-in-out infinite;
+  }
+
+  .animate-ps-scan {
+    animation: ps-scan-sweep 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+dialog.ps-dialog[open] {
+  animation: ps-scale-in 260ms var(--ease-out-expo) both;
+}
+
+dialog.ps-dialog[open]::backdrop {
+  animation: ps-fade-in 220ms ease-out both;
+}
+
+dialog.ps-drawer[open] {
+  animation: ps-drawer-in 300ms var(--ease-out-expo) both;
+}
+
+dialog.ps-drawer[open]::backdrop {
+  animation: ps-fade-in 240ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ps-fade-up,
+  .animate-ps-fade-in,
+  .animate-ps-scale-in,
+  .animate-ps-bar-up,
+  .animate-ps-bar-down,
+  .animate-ps-glow,
+  .animate-ps-scan,
+  dialog.ps-dialog[open],
+  dialog.ps-dialog[open]::backdrop,
+  dialog.ps-drawer[open],
+  dialog.ps-drawer[open]::backdrop {
+    animation: none !important;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

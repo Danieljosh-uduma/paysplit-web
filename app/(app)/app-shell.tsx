@@ -171,9 +171,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               })}
             </nav>
             <div className="flex shrink-0 items-center gap-2">
-              <button type="button" aria-label="Search dashboard activity" onClick={() => document.getElementById("dashboard-search")?.focus()} className="flex size-11 items-center justify-center rounded-2xl border border-[#e3e5e8] text-[#26292c] hover:bg-[#f7fafc]"><Search className="size-5" aria-hidden="true" /></button>
-              <Link href="/notifications" aria-label="View notifications" className="flex size-11 items-center justify-center rounded-2xl border border-[#e3e5e8] text-[#26292c] hover:bg-[#f7fafc]"><Bell className="size-5" aria-hidden="true" /></Link>
-              <button type="button" onClick={() => setProfileOpen(true)} aria-label={`Open ${user.first_name}'s profile`} className="ml-1 flex items-center gap-2 rounded-2xl border border-[#e3e5e8] py-1.5 pl-2 pr-3 transition hover:bg-[#f7fafc]">
+              <button type="button" aria-label="Search dashboard activity" onClick={() => document.getElementById("dashboard-search")?.focus()} className="flex size-11 items-center justify-center rounded-2xl border border-[#e3e5e8] text-[#26292c] transition-[background-color,transform] duration-150 hover:bg-[#f7fafc] active:scale-[0.96]"><Search className="size-5" aria-hidden="true" /></button>
+              <Link href="/notifications" aria-label="View notifications" className="flex size-11 items-center justify-center rounded-2xl border border-[#e3e5e8] text-[#26292c] transition-[background-color,transform] duration-150 hover:bg-[#f7fafc] active:scale-[0.96]"><Bell className="size-5" aria-hidden="true" /></Link>
+              <button type="button" onClick={() => setProfileOpen(true)} aria-label={`Open ${user.first_name}'s profile`} className="ml-1 flex items-center gap-2 rounded-2xl border border-[#e3e5e8] py-1.5 pl-2 pr-3 transition-[background-color,transform] duration-150 hover:bg-[#f7fafc] active:scale-[0.97]">
                 <span className="flex size-7 items-center justify-center rounded-full bg-[#e8f5ff] text-[11px] font-bold text-[#168bd0]">{initials}</span>
                 <span className="hidden max-w-24 truncate text-sm sm:inline">{user.first_name}</span>
               </button>
@@ -183,8 +183,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {topLinks.map((item) => <Link key={item.label} href={item.href} aria-current={activeFor(item.href) ? "page" : undefined} className={`shrink-0 rounded-lg px-3 py-2 text-sm ${activeFor(item.href) ? "bg-[#eaf6ff] font-semibold text-[#168bd0]" : "text-[#344054] hover:bg-[#f2f8fc]"}`}>{item.label}</Link>)}
           </nav>
         </header>
-        <main className="app-page mx-auto w-full max-w-[2400px] px-4 py-6 sm:px-7 lg:px-10">{children}</main>
-        <dialog ref={profileDialog} onClose={() => setProfileOpen(false)} className="m-0 ml-auto h-dvh max-h-dvh w-[min(620px,94vw)] max-w-none overflow-y-auto rounded-l-[28px] border-0 bg-white p-0 text-[#202124] shadow-2xl backdrop:bg-black/30">
+        <main key={pathname} className="animate-ps-fade-up app-page mx-auto w-full max-w-[2400px] px-4 py-6 sm:px-7 lg:px-10">{children}</main>
+        <dialog ref={profileDialog} onClose={() => setProfileOpen(false)} className="ps-drawer m-0 ml-auto h-dvh max-h-dvh w-[min(620px,94vw)] max-w-none overflow-y-auto rounded-l-[28px] border-0 bg-white p-0 text-[#202124] shadow-2xl backdrop:bg-black/30 backdrop:backdrop-blur-[2px]">
           <div className="flex items-center justify-between border-b border-[#e5e7eb] px-7 py-6">
             <div className="flex items-center gap-4"><span className="flex size-14 items-center justify-center rounded-full bg-[#e8f5ff] text-lg font-bold text-[#168bd0]">{initials}</span><div><h2 className="text-xl font-semibold">{user.first_name} {user.last_name}</h2><p className="text-sm text-[#8b8b8b]">{label(user.kyc_status)}</p></div></div>
             <button type="button" aria-label="Close profile" onClick={() => setProfileOpen(false)} className="rounded-full p-2 text-[#667085] hover:bg-[#f3f4f6]"><X className="size-6" /></button>
@@ -291,7 +291,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         <main className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-7 sm:py-8 lg:px-10 lg:py-9">
           <h1 className="mb-5 text-[20px] font-semibold tracking-[-0.03em] text-[#182230] md:hidden">{pageTitle}</h1>
-          <div className="app-page">{children}</div>
+          <div key={pathname} className="animate-ps-fade-up app-page">{children}</div>
         </main>
       </div>
     </div>

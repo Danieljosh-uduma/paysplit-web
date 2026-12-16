@@ -1,10 +1,11 @@
 export class ApiError extends Error {
   status: number;
-
-  constructor(message: string, status: number) {
+  data: unknown;
+  constructor(message: string, status: number, data: unknown = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.data = data;
   }
 }
 
@@ -66,6 +67,7 @@ export type KycCheck = {
   id_last4: string;
   identity_name: string | null;
   status: string;
+  liveness_status?: string;
   reason: string | null;
   created_at: string;
 };
@@ -73,8 +75,18 @@ export type KycCheck = {
 export type KycStatus = {
   kyc_status: string;
   identity_checked: boolean;
+  liveness_verified?: boolean;
   check: KycCheck | null;
   salary_account: SalaryAccount | null;
+};
+
+export type KycLivenessResult = {
+  ok: boolean;
+  liveness_status: string;
+  probability: number | null;
+  face_detected: boolean;
+  reason: string | null;
+  status: KycStatus;
 };
 
 type RequestOptions = {
@@ -82,15 +94,21 @@ type RequestOptions = {
   body?: unknown;
 };
 
-async function errorMessage(response: Response): Promise<string> {
-  try {
-    const data = await response.json();
-    if (typeof data?.detail === "string") return data.detail;
-    if (Array.isArray(data?.detail) && typeof data.detail[0]?.msg === "string") {
-      return data.detail[0].msg as string;
-    }
-  } catch {
-    // fall through to the generic message
+function errorMessageFromData(data: unknown): string {
+  if (!data || typeof data !== "object") {
+    return "Something went wrong. Try again.";
+  }
+  const obj = data as Record<string, unknown>;
+  const detail = obj.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail) && detail[0] && typeof detail[0] === "object") {
+    const msg = (detail[0] as Record<string, unknown>).msg;
+    if (typeof msg === "string") return msg;
+  }
+  const error = obj.error;
+  if (error && typeof error === "object") {
+    const message = (error as Record<string, unknown>).message;
+    if (typeof message === "string") return message;
   }
   return "Something went wrong. Try again.";
 }
@@ -105,7 +123,13 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   });
 
   if (!response.ok) {
-    throw new ApiError(await errorMessage(response), response.status);
+    let data: unknown = null;
+    try {
+      data = await response.json();
+    } catch {
+      // fall through to the generic message
+    }
+    throw new ApiError(errorMessageFromData(data), response.status, data);
   }
   if (response.status === 204) {
     return undefined as T;
@@ -173,14 +197,24 @@ export function getKycStatus(): Promise<KycStatus> {
   return apiFetch<KycStatus>("/kyc/status");
 }
 
+export function getKycBanks(): Promise<Bank[]> {
+  return apiFetch<Bank[]>("/kyc/banks");
+}
+
 export function startKyc(input: {
   id_type: string;
   id_number: string;
   first_name: string;
   last_name: string;
   dob: string | null;
+  bank_code?: string | null;
+  account_number?: string | null;
 }): Promise<KycStatus> {
   return apiFetch<KycStatus>("/kyc/start", { body: input });
+}
+
+export function submitLiveness(image: string): Promise<KycLivenessResult> {
+  return apiFetch<KycLivenessResult>("/kyc/liveness", { body: { image } });
 }
 
 export function getSalaryAccount(): Promise<SalaryAccount> {
@@ -436,7 +470,15 @@ export function getTransaction(id: number): Promise<TransactionDetail> {
 
 export async function downloadFile(path: string, filename: string): Promise<void> {
   const response = await fetch(`/api${path}`, { credentials: "same-origin", cache: "no-store" });
-  if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
+  if (!response.ok) {
+    let data: unknown = null;
+    try {
+      data = await response.json();
+    } catch {
+      // fall through to the generic message
+    }
+    throw new ApiError(errorMessageFromData(data), response.status, data);
+  }
   const blob = await response.blob();
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

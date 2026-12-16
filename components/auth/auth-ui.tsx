@@ -10,7 +10,7 @@ export const authInputClass =
   "h-[52px] w-full rounded-[10px] border border-[#d0d5dd] bg-white px-3.5 text-[15px] text-[#101828] outline-none transition-colors placeholder:text-[#667085] focus:border-[#3aa9f5] focus:ring-2 focus:ring-[#3aa9f5]/20 disabled:opacity-60";
 
 export const primaryButtonClass =
-  "h-[52px] w-full rounded-[10px] bg-[#3aa9f5] text-[15px] font-medium text-white transition-colors hover:bg-[#2b9ce9] disabled:cursor-not-allowed disabled:opacity-60";
+  "h-[52px] w-full rounded-[10px] bg-[#3aa9f5] text-[15px] font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#2b9ce9] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60";
 
 export function AuthLogo({ className = "" }: { className?: string }) {
   return (
@@ -40,7 +40,7 @@ export function AuthModal({
     <div
       role="dialog"
       aria-modal="true"
-      className={`relative w-full ${
+      className={`animate-ps-scale-in relative w-full ${
         wide ? "max-w-[760px] pb-6 pt-2" : "max-w-[512px] px-6 pb-7 pt-4"
       } rounded-[24px] bg-white text-[#101828] shadow-[0_24px_60px_rgba(0,0,0,0.35)]`}
     >
@@ -85,7 +85,7 @@ export function AuthLabel({
 export function AuthError({ message }: { message: string }) {
   if (!message) return null;
   return (
-    <p role="alert" className="mt-3 text-[12.5px] leading-snug text-[#d92d20]">
+    <p role="alert" className="animate-ps-fade-up mt-3 text-[12.5px] leading-snug text-[#d92d20]">
       {message}
     </p>
   );

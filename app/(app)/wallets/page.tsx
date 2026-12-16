@@ -11,7 +11,7 @@ import { Modal } from "@/components/modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createWallet, getBeneficiaries, getTransactions, getWallets, messageFromError } from "@/lib/api";
+import { createWallet, getBeneficiaries, getMe, getTransactions, getWallets, messageFromError } from "@/lib/api";
 import { formatNaira, nairaToKobo, ruleValue } from "@/lib/money";
 import { qk } from "@/lib/query-keys";
 import { optionalNairaAmount } from "@/lib/validation";
@@ -34,9 +34,18 @@ export default function WalletsPage() {
   const [destinationTab, setDestinationTab] = useState<"wallets" | "beneficiaries">("wallets");
   const [activityFilter, setActivityFilter] = useState<"all" | "in" | "out">("all");
   const [activitySearch, setActivitySearch] = useState("");
+  const me = useQuery({ queryKey: qk.me, queryFn: getMe });
   const wallets = useQuery({ queryKey: qk.wallets, queryFn: getWallets });
   const beneficiaries = useQuery({ queryKey: qk.beneficiaries, queryFn: getBeneficiaries });
   const transactions = useQuery({ queryKey: qk.transactions, queryFn: () => getTransactions() });
+  const kycVerified = Boolean(me.data?.email_verified && me.data.kyc_status === "approved");
+  const kycNotice = !me.data
+    ? "Checking your verification status…"
+    : !me.data.email_verified
+      ? "Verify your email before creating a wallet."
+      : me.data.kyc_status !== "approved"
+        ? `Identity verification is ${me.data.kyc_status.replaceAll("_", " ")}. Complete KYC verification before creating a wallet.`
+        : "";
   const activity = useMemo(() => (transactions.data ?? []).filter((item) => {
     const incoming = item.type === "salary_credit" || item.type === "wallet_to_salary";
     const filterMatch = activityFilter === "all" || (activityFilter === "in" ? incoming : !incoming);
@@ -75,11 +84,39 @@ export default function WalletsPage() {
       <section className="rounded-[30px] border border-[#e0e0e0] bg-white p-4 sm:p-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex rounded-2xl bg-[#f8f8f8] p-1" role="tablist" aria-label="Destination type">{([ ["wallets", "Wallets"], ["beneficiaries", "Beneficiary"] ] as const).map(([key, title]) => <button key={key} type="button" role="tab" aria-selected={destinationTab === key} onClick={() => setDestinationTab(key)} className={`rounded-xl px-4 py-2.5 text-sm ${destinationTab === key ? "bg-[#ededed] text-black" : "text-[#888]"}`}>{title}</button>)}</div>
-          {destinationTab === "wallets" ? <Button className="h-11 rounded-2xl bg-[#35a4ee] px-5" onClick={() => setOpen(true)}>＋　Create Wallet</Button> : <Link href="/beneficiaries" className="inline-flex h-11 items-center rounded-2xl bg-[#35a4ee] px-5 text-sm text-white">＋　Add Beneficiary</Link>}
+          {destinationTab === "wallets" ? (
+            <Button
+              className="h-11 rounded-2xl bg-[#35a4ee] px-5"
+              disabled={!kycVerified}
+              title={!kycVerified ? kycNotice : undefined}
+              onClick={() => {
+                if (kycVerified) setOpen(true);
+              }}
+            >
+              ＋　Create Wallet
+            </Button>
+          ) : <Link href="/beneficiaries" className="inline-flex h-11 items-center rounded-2xl bg-[#35a4ee] px-5 text-sm text-white">＋　Add Beneficiary</Link>}
         </div>
+        {destinationTab === "wallets" && me.data && !kycVerified ? (
+          <div role="note" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#fedf89] bg-[#fffaeb] px-4 py-3.5 text-sm text-[#93370d]">
+            <p>{kycNotice}</p>
+            <Link href="/onboarding/kyc" className="font-medium text-[#168bd0] hover:underline">
+              Verify identity →
+            </Link>
+          </div>
+        ) : null}
         {destinationTab === "wallets" && wallets.isPending ? <div className="h-52 animate-pulse rounded-2xl bg-[#f5f7f9]" aria-busy="true"/> : null}
         {destinationTab === "wallets" && wallets.isError ? <p role="alert" className="p-6 text-sm text-red-700">We couldn’t load wallets.</p> : null}
-        {destinationTab === "wallets" && !wallets.isPending && wallets.data?.length === 0 ? <div className="rounded-2xl bg-[#fafafa] p-10 text-center"><p className="font-medium">No wallets yet</p><p className="mt-1 text-sm text-[#667085]">Create a wallet to set money aside for a goal.</p></div> : null}
+        {destinationTab === "wallets" && !wallets.isPending && wallets.data?.length === 0 ? (
+          <div className="rounded-2xl bg-[#fafafa] p-10 text-center">
+            <p className="font-medium">No wallets yet</p>
+            <p className="mt-1 text-sm text-[#667085]">
+              {kycVerified
+                ? "Create a wallet to set money aside for a goal."
+                : "Complete KYC verification to create a wallet."}
+            </p>
+          </div>
+        ) : null}
         {destinationTab === "wallets" && wallets.data?.length ? <ul className="grid gap-4 lg:grid-cols-3">{wallets.data.map((wallet, index) => { const progress = wallet.target_amount && wallet.target_amount > 0 ? Math.min(100, Math.round(wallet.balance / wallet.target_amount * 100)) : 0; const style = ["bg-gradient-to-b from-[#e8ffeb] to-white", "bg-gradient-to-b from-[#ffebe7] to-white", "bg-gradient-to-b from-[#f2e7ff] to-white"][index % 3]; const icon = ["✈", "⌁", "▱"][index % 3]; const iconColor = ["bg-[#149b2d]", "bg-[#ff4d2e]", "bg-[#8738f4]"][index % 3]; return <li key={wallet.id}><Link href={`/wallets/${wallet.id}`} className={`block min-h-[270px] rounded-[28px] p-6 ${style}`}><div className="flex items-center gap-4"><span className={`flex size-[58px] items-center justify-center rounded-xl text-3xl text-white ${iconColor}`}>{icon}</span><div className="min-w-0 flex-1"><h2 className="truncate text-lg font-medium">{wallet.name}</h2><p className="text-sm text-[#666]">{wallet.category}</p></div><span className="text-xl font-normal">{formatNaira(wallet.balance)}</span></div><div className="mt-10 flex justify-between text-sm text-[#666]"><span>Target: {wallet.target_amount ? formatNaira(wallet.target_amount) : "Not set"}</span><span className="font-semibold text-black">{progress}%</span></div><div className="mt-3 h-3 overflow-hidden rounded-full bg-[#edf0ee]"><div className="h-full rounded-full bg-[#171717]" style={{ width: `${progress}%` }}/></div><div className="mt-8 flex justify-between border-t border-dashed border-[#d7e2dc] pt-4 text-sm"><span className="text-[#777]">Created: {new Date(wallet.created_at).toLocaleDateString("en-US", {month:"short", day:"2-digit", year:"numeric"})}</span><span className="font-medium">View wallet　→</span></div>{wallet.rule ? <span className="sr-only">{`Rule: ${ruleValue(wallet.rule.method, wallet.rule.value)}`}</span> : null}</Link></li>; })}</ul> : null}
         {destinationTab === "beneficiaries" ? beneficiaries.isPending ? <div className="h-52 animate-pulse rounded-2xl bg-[#f5f7f9]"/> : beneficiaries.isError ? <p role="alert" className="p-6 text-sm text-red-700">We couldn’t load beneficiaries.</p> : beneficiaries.data?.length ? <ul className="grid gap-4 lg:grid-cols-3">{beneficiaries.data.map((item, index) => <li key={item.id}><Link href={`/beneficiaries/${item.id}`} className={`block min-h-[220px] rounded-[28px] p-6 ${["bg-gradient-to-b from-[#e8ffeb] to-white","bg-gradient-to-b from-[#ffebe7] to-white","bg-gradient-to-b from-[#f2e7ff] to-white"][index%3]}`}><h2 className="text-lg font-medium">{item.name}</h2><p className="mt-1 text-sm text-[#666]">{item.category}</p><p className="mt-6 text-lg">{item.account_name}</p><p className="mt-1 text-sm text-[#666]">{item.bank_name} · {item.account_number}</p><p className="mt-7 border-t border-dashed border-[#ddd] pt-4 text-right text-sm">View beneficiary　→</p></Link></li>)}</ul> : <div className="rounded-2xl bg-[#fafafa] p-10 text-center"><p className="font-medium">No beneficiaries yet</p><Link href="/beneficiaries" className="mt-3 inline-block text-sm text-[#35a4ee]">Add your first beneficiary</Link></div> : null}
       </section>

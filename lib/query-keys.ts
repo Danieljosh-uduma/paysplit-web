@@ -3,6 +3,7 @@ export const qk = {
   dashboard: ["dashboard"] as const,
   salaryAccount: ["salary-account"] as const,
   kycStatus: ["kyc-status"] as const,
+  kycBanks: ["kyc-banks"] as const,
   banks: ["banks"] as const,
   wallets: ["wallets"] as const,
   walletPrefix: ["wallet"] as const,

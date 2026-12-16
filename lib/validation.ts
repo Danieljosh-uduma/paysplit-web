@@ -57,7 +57,10 @@ export const kycSchema = z.object({
     .string()
     .trim()
     .refine((value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value), "Use the form YYYY-MM-DD."),
-  id_number: z.string().trim().regex(/^\d{11}$/, "Enter the 11 digits of your BVN."),
+  id_number: z
+    .string()
+    .trim()
+    .regex(/^(?:\d{11}|[A-Za-z0-9]{16})$/, "Enter your 11-digit BVN/NIN or 16-character Virtual NIN."),
 });
 
 export type RegisterValues = z.infer<typeof registerSchema>;
